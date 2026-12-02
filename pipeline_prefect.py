@@ -1,6 +1,8 @@
 """Prefect pipeline for the churn prediction project."""
 import argparse
 import subprocess
+import time
+import urllib.request
 from pathlib import Path
 
 from prefect import flow, task, get_run_logger
@@ -113,6 +115,37 @@ def predict():
     _run([PY, MAIN_PY, "--test"])
 
 
+@task(name="run-api")
+def run_api():
+    """(Re)start the FastAPI server in the background so the flow can finish."""
+    logger = get_run_logger()
+
+    # Stop any previous instance, so the new one loads the latest model
+    subprocess.run(["pkill", "-f", "uvicorn app:app"], check=False)
+    time.sleep(1)
+
+    log_file = open("uvicorn.log", "a")
+    subprocess.Popen(
+        [PY, "-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--port", "8000"],
+        stdout=log_file,
+        stderr=subprocess.STDOUT,
+        start_new_session=True,  # keeps running after the flow ends
+    )
+
+    # Wait until the API answers (max 20 seconds)
+    for _ in range(20):
+        try:
+            urllib.request.urlopen(
+                "http://127.0.0.1:8000/",
+                timeout=1
+            )  # nosec B310
+            logger.info("API is up: http://127.0.0.1:8000/docs")
+            return
+        except OSError:
+            time.sleep(1)
+    raise RuntimeError("API did not start. Check uvicorn.log")
+
+
 # ---------------------------------------------------------------------------
 # FLOWS
 # ---------------------------------------------------------------------------
@@ -153,6 +186,11 @@ def flow_predict():
     predict()
 
 
+@flow(name="api")
+def flow_api():
+    run_api()
+
+
 @flow(name="all", log_prints=True)
 def flow_all():
     """Full pipeline: fetch, install, code checks, then data/model steps."""
@@ -163,6 +201,7 @@ def flow_all():
     train_model()
     save_model()
     evaluate_model()
+    run_api()
 
 
 FLOWS = {
@@ -172,6 +211,7 @@ FLOWS = {
     "evaluate": flow_evaluate,
     "predict": flow_predict,
     "all": flow_all,
+    "api": flow_api,
 }
 
 

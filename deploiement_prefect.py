@@ -4,6 +4,7 @@ from prefect.client.schemas.schedules import CronSchedule
 
 from pipeline_prefect import (
     flow_all,
+    flow_api,
     flow_code,
     flow_evaluate,
     flow_install,
@@ -38,5 +39,9 @@ if __name__ == "__main__":
         flow_predict.to_deployment(
             name="ml-pipeline-predict",
             tags=["mlops", "prediction"],
+        ),
+        flow_api.to_deployment(
+            name="ml-pipeline-api",
+            tags=["mlops", "api"],
         ),
     )

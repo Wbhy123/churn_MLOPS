@@ -1,0 +1,18 @@
+INFO:     Started server process [3733]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+Model loaded from classifier.joblib
+INFO:     127.0.0.1:52034 - "GET / HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3733]
+INFO:     Started server process [3852]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+Model loaded from classifier.joblib
+INFO:     127.0.0.1:60224 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58392 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58392 - "GET /openapi.json HTTP/1.1" 200 OK
