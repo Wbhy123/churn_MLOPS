@@ -18,6 +18,7 @@ parser.add_argument("--evaluate", action="store_true", help="Evaluate the model"
 parser.add_argument("--save", action="store_true", help="Save the model")
 parser.add_argument("--load", action="store_true", help="Load the model")
 parser.add_argument("--test", action="store_true", help="Test predictions")
+parser.add_argument("--model", default="random_forest", choices=["random_forest", "logistic_regression", "decision_tree", "gradient_boosting", "knn", "svm"], help="Modèle à entraîner")
 
 args = parser.parse_args()
 
@@ -28,7 +29,7 @@ if args.all or args.prepare or args.train or args.evaluate or args.test or args.
 
 # Train model
 if args.all or args.train or args.evaluate or args.save or args.test:
-    model = train_model(x_train, y_train)
+    model = train_model(x_train, y_train, args.model)
     print("Model training successful!")
 
 # Evaluate model
@@ -37,7 +38,7 @@ if args.all or args.evaluate or args.test or args.save:
     print("Model evaluation successful!")
 # Save model
 if args.save or args.all or args.test:
-    save_model(model)
+    save_model(model, f"classifier_{args.model}.joblib")
     print("Model saved successfully!")
 # Load model
 if args.load or args.all or args.test:
