@@ -9,3 +9,9 @@ __pycache__
 mlruns
 mlflow.db
 uvicorn.log
+mlflow.db
+mlruns
+uvicorn.log
+venv
+__pycache__
+.pytest_cache
