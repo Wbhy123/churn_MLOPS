@@ -204,6 +204,53 @@ def flow_all():
     run_api()
 
 
+# ---------------------------------------------------------------------------
+# TASKS - Docker (CD)
+# ---------------------------------------------------------------------------
+IMAGE = "wajd_benhajyahia_4das8_mlops"
+REMOTE_IMAGE = f"wbhy123/{IMAGE}:latest"
+CONTAINER = "api"
+
+
+@task(name="docker-build")
+def docker_build():
+    """Build the Docker image."""
+    if not Path("classifier.joblib").exists():
+        raise RuntimeError("classifier.joblib is missing: train the model first")
+    _run(["docker", "build", "-t", IMAGE, "."])
+
+
+@task(name="docker-run")
+def docker_run():
+    """Replace the old container and check that the model is loaded."""
+    subprocess.run(["docker", "rm", "-f", CONTAINER, "churn-api"], check=False)
+    _run(["docker", "run", "-d", "-p", "8000:8000", "--name", CONTAINER, IMAGE])
+    for _ in range(30):
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:8000/", timeout=2) as r:  # nosec B310
+                if b'"model_loaded":true' in r.read():
+                    return
+        except OSError:
+            pass
+        time.sleep(1)
+    raise RuntimeError("API not ready. Check: docker logs api")
+
+
+@task(name="docker-push")
+def docker_push():
+    """Tag the image and push it to Docker Hub."""
+    _run(["docker", "tag", IMAGE, REMOTE_IMAGE])
+    _run(["docker", "push", REMOTE_IMAGE])
+
+
+@flow(name="cd", log_prints=True)
+def flow_cd():
+    """Build, test the container, then publish the image."""
+    docker_build()
+    docker_run()
+    docker_push()
+
+
 FLOWS = {
     "install": flow_install,
     "code": flow_code,
@@ -212,6 +259,7 @@ FLOWS = {
     "predict": flow_predict,
     "all": flow_all,
     "api": flow_api,
+    "cd": flow_cd,
 }
 
 

@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 import joblib
 import mlflow
@@ -24,7 +25,7 @@ MODELS = {
 
 # Configuration MLflow (Étape 03 : backend SQLite)
 # Commentez la ligne suivante si vous utilisez le stockage local par défaut (./mlruns)
-mlflow.set_tracking_uri("sqlite:///mlflow.db")
+mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db"))
 mlflow.set_experiment("churn_prediction")
 
 # Variable globale pour regrouper train, evaluate et save dans le même run MLflow
