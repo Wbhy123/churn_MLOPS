@@ -2,3 +2,10 @@ venv/
 __pycache__/
 *.joblib
 .pytest_cache/
+venv
+__pycache__
+*.pyc
+.pytest_cache
+mlruns
+mlflow.db
+uvicorn.log
