@@ -3,6 +3,7 @@ import pandas as pd
 import joblib
 import mlflow
 import mlflow.sklearn
+from es_logger import send_run_to_es
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
@@ -95,6 +96,7 @@ def evaluate_model(model, x_test, y_test):
         with open("confusion_matrix.txt", "w") as f:
             f.write(str(matrix))
         mlflow.log_artifact("confusion_matrix.txt", artifact_path="evaluation")
+    send_run_to_es(_current_run_id, "evaluation")
     return accuracy, matrix
 
 
@@ -104,6 +106,7 @@ def save_model(model, filename="classifier.joblib"):
     joblib.dump(model, filename)
     with mlflow.start_run(run_id=_current_run_id):
         mlflow.log_artifact(filename, artifact_path="joblib_model")
+    send_run_to_es(_current_run_id, "save")
 
 
 # Load model
