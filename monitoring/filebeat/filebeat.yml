@@ -1,0 +1,8 @@
+filebeat.inputs:
+  - type: syslog
+    format: auto
+    protocol.udp:
+      host: "0.0.0.0:9000"
+
+output.logstash:
+  hosts: ["logstash:5044"]
