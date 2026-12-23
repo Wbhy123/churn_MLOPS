@@ -224,7 +224,12 @@ def docker_build():
 def docker_run():
     """Replace the old container and check that the model is loaded."""
     subprocess.run(["docker", "rm", "-f", CONTAINER, "churn-api"], check=False)
-    _run(["docker", "run", "-d", "-p", "8000:8000", "--name", CONTAINER, IMAGE])
+    _run(["docker", "run", "-d", "-p", "8000:8000", "--name", CONTAINER,
+          "--log-driver", "syslog",
+          "--log-opt", "syslog-address=udp://172.28.0.10:9000",
+          "--log-opt", "syslog-format=rfc3164",
+          "--log-opt", "tag={{.Name}}",
+          IMAGE])
     for _ in range(30):
         try:
             with urllib.request.urlopen("http://127.0.0.1:8000/", timeout=2) as r:  # nosec B310
